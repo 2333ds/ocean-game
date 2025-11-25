@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ocean Choice Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    h1, h2 {
+      text-align: center;
+    }
+    #game-box {
+      border: 2px solid #000;
+      padding: 20px;
+      margin-top: 20px;
+    }
+    #text {
+      margin-bottom: 15px;
+      white-space: pre-line;
+    }
+    #result-box {
+      border: 1px solid #666;
+      padding: 15px;
+      margin-top: 15px;
+      background: #f5f5f5;
+      display: none;
+    }
+    .buttons {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    #progress {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 14px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <h1>Ocean Choice Game</h1>
+  <h2>Climate & Ocean Protection</h2>
+
+  <div id="game-box">
+    <div id="text"></div>
+    <div id="result-box"></div>
+    <div class="buttons" id="buttons"></div>
+    <div id="progress"></div>
+  </div>
+
+  <script>
+    const scenes = [
+      {
+        type: "intro",
+        text:
+`Before we start, here’s what you need to know :D
+This is a choice game and you will be able to click on one of two choices for each scenario (you can click the pictures). Once you have read the scenario, you can click next at the bottom right corner of the screen. Each choice will either gain you a point or lose you a point. At the very end of the game, you will either get a good, normal or bad ending! When you are ready to play click start! Good Luck!`,
+        choices: [
+          { label: "START", scoreChange: 0 }
+        ]
+      },
+
+      {
+        id: "soda",
+        type: "scene",
+        text:
+"You came into a grocery store to buy some soda. You see a pack of green soda and a pack of red soda. Which one do you choose?",
+        choices: [
+          {
+            label: "RED SODA",
+            scoreChange: +1,
+            resultTitle: "You chose the Red Soda!",
+            resultText:
+"Drinking the soda, you feel satisfied knowing that you didn’t buy the soda with plastic rings. You know that buying soda with plastic rings is harmful to the sea creatures in the ocean."
+          },
+          {
+            label: "GREEN SODA",
+            scoreChange: -1,
+            resultTitle: "You chose the Green Soda!",
+            resultText:
+"You brought your soda to the beach to drink with friends! After a long day at the beach, you accidentally leave the plastic rings from the soda on the beach. It went into the ocean. In your dream, you hear a turtle talking to you telling you that you were a jerk for throwing plastic in the ocean."
+          }
+        ]
+      },
+
+      {
+        id: "trash",
+        type: "scene",
+        text:
+"You are walking along the sidewalk and noticed that there is a bunch of trash laying around (wrappers, plastic, and soda cans). Do you pick up the dirty trash from the ground or do you pick it up?",
+        choices: [
+          {
+            label: "PICK UP THE TRASH",
+            scoreChange: +1,
+            resultTitle: "You decided to Pick the trash up from the ground!",
+            resultText:
+"Picking up the trash made you feel good about yourself! If you left the trash there, the trash would have gone down the storm drain during a rainy day and drifted off into the ocean."
+          },
+          {
+            label: "DON'T PICK IT UP",
+            scoreChange: -1,
+            resultTitle: "You decided not to pick up the trash!",
+            resultText:
+"Seeing how disgusting the trash looked, you decided that it was best not to get your hands dirty. But as you started walking, a storm hit and all the trash you didn’t pick up drifted down into the storm drain and into the ocean, contaminating it and hurting all the sea animals :("
+          }
+        ]
+      },
+
+      {
+        id: "sunscreen",
+        type: "scene",
+        text:
+"It is a hot sunny day and you need to put some sunscreen on before going to the beach for snorkeling. You have two different sunscreens in front of you. Which sunscreen do you choose?",
+        choices: [
+          {
+            label: "THRIVE SUNSCREEN",
+            scoreChange: +1,
+            resultTitle: "You picked the Thrive Sunscreen!",
+            resultText:
+"You picked the Thrive sunscreen knowing that this sunscreen is reef safe. You and the reefs are protected!"
+          },
+          {
+            label: "BANANA SPORT SUNSCREEN",
+            scoreChange: -1,
+            resultTitle: "You picked the Banana Sport Sunscreen",
+            resultText:
+"You spray on the Banana Sport Sunscreen and went swimming in the ocean. The chemicals from you sunscreen is harming the coral reefs! You learned this when you read the labels on both sunscreens at home."
+          }
+        ]
+      },
+
+      {
+        id: "shells",
+        type: "scene",
+        text:
+"It is a calm afternoon at the beach, and you start walking along the shoreline. You notice many beautiful shells scattered across the sand. You feel tempted to take some home as souvenirs. Do you keep collecting them or stop?",
+        choices: [
+          {
+            label: "STOP COLLECTING SHELLS",
+            scoreChange: +1,
+            resultTitle: "You stopped collecting shells",
+            resultText:
+"You decided not to collect any more shells after realizing they are an important food source for seabirds. Because of your choice, the natural ecosystem on the beach can stay balanced and healthy."
+          },
+          {
+            label: "INVITE OTHERS TO COLLECT",
+            scoreChange: -1,
+            resultTitle: "You invited others to collect shells",
+            resultText:
+"You encouraged more people to pick up shells from the beach. As more shells disappear, seabirds lose access to an important food resource. This causes harm to the delicate beach ecosystem."
+          }
+        ]
+      },
+
+      {
+        id: "ghostnet",
+        type: "scene",
+        text:
+"While walking near the water, you notice a damaged fishing line floating at the surface. It looks harmless, but ghost nets can trap and kill sea animals. Do you pick it up or ignore it?",
+        choices: [
+          {
+            label: "PICKED UP THE FISHING LINE",
+            scoreChange: +1,
+            resultTitle: "You picked up the fishing line",
+            resultText:
+"You removed a dangerous ghost net from the ocean. Your quick action prevents sea turtles and other marine animals from becoming trapped and injured."
+          },
+          {
+            label: "IGNORED THE FISHING LINE",
+            scoreChange: -1,
+            resultTitle: "You ignored the fishing line",
+            resultText:
+"Because the fishing line was left in the water, a sea turtle later became entangled in it. The ghost net caused injury and eventually led to its death."
+          }
+        ]
+      },
+
+      {
+        id: "smoking",
+        type: "scene",
+        text:
+"You are resting on the beach and suddenly feel the urge to smoke. Cigarette butts may look small, but they contain toxic chemicals that never break down and often end up in the ocean. Do you stop yourself or continue smoking?",
+        choices: [
+          {
+            label: "STOP SMOKING",
+            scoreChange: +1,
+            resultTitle: "You stopped smoking",
+            resultText:
+"You decided not to smoke at the beach, preventing toxic chemicals from entering the sand or ocean. Your choice keeps marine animals safe from long-lasting pollution."
+          },
+          {
+            label: "CONTINUE SMOKING",
+            scoreChange: -1,
+            resultTitle: "You continued smoking",
+            resultText:
+"After smoking, the cigarette butt fell into the sand and was later washed into the ocean. The toxins released from the butt polluted the water and harmed marine wildlife."
+          }
+        ]
+      },
+
+      {
+        id: "restroom",
+        type: "scene",
+        text:
+"The beach restrooms are becoming crowded with visitors. When too many people use them at once, sewage can overflow and leak into the ocean. Do you leave the restroom to reduce pressure or stay inside?",
+        choices: [
+          {
+            label: "LEAVE THE RESTROOM",
+            scoreChange: +1,
+            resultTitle: "You left the restroom",
+            resultText:
+"You left before the sewage system became overloaded. This helped prevent wastewater and harmful bacteria from spilling into the ocean and polluting the beach environment."
+          },
+          {
+            label: "STAY INSIDE",
+            scoreChange: -1,
+            resultTitle: "You stayed inside",
+            resultText:
+"The restroom became overcrowded, causing the sewage system to overload. Wastewater leaked into the ocean, spreading bacteria and contaminating the coastal waters."
+          }
+        ]
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+
+    const textEl = document.getElementById("text");
+    const buttonsEl = document.getElementById("buttons");
+    const resultBoxEl = document.getElementById("result-box");
+    const progressEl = document.getElementById("progress");
+
+    function showScene() {
+      resultBoxEl.style.display = "none";
+      resultBoxEl.innerHTML = "";
+
+      const scene = scenes[currentIndex];
+      textEl.textContent = scene.text;
+
+      if (scene.type === "intro") {
+        progressEl.textContent = "";
+      } else {
+        progressEl.textContent = `Scene ${currentIndex} of ${scenes.length - 1}`;
+      }
+
+      buttonsEl.innerHTML = "";
+      scene.choices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.textContent = choice.label;
+        btn.onclick = () => chooseOption(idx);
+        buttonsEl.appendChild(btn);
+      });
+    }
+
+    function chooseOption(choiceIndex) {
+      const scene = scenes[currentIndex];
+      const choice = scene.choices[choiceIndex];
+
+      // intro 不计分
+      if (scene.type !== "intro") {
+        score += choice.scoreChange;
+      }
+
+      // intro：直接进下一关
+      if (scene.type === "intro") {
+        currentIndex++;
+        showScene();
+        return;
+      }
+
+      // 普通场景：先显示选项结果
+      resultBoxEl.style.display = "block";
+      resultBoxEl.innerHTML =
+        `<strong>${choice.resultTitle}</strong><br>${choice.resultText}`;
+      buttonsEl.innerHTML = "";
+
+      const nextBtn = document.createElement("button");
+      nextBtn.textContent =
+        currentIndex === scenes.length - 1 ? "SEE YOUR ENDING" : "NEXT";
+      nextBtn.onclick = () => {
+        currentIndex++;
+        if (currentIndex < scenes.length) {
+          showScene();
+        } else {
+          // 所有场景结束后，先进入“SEE YOUR ENDING”页面
+          showSeeYourEnding();
+        }
+      };
+      buttonsEl.appendChild(nextBtn);
+    }
+
+    // 中间过渡页：SEE YOUR ENDING
+    function showSeeYourEnding() {
+      textEl.innerHTML =
+        "YOU HAVE COMPLETED ALL 7 CHOICES!\n\nClick NEXT to see your ending based on your score.";
+      resultBoxEl.style.display = "none";
+      resultBoxEl.innerHTML = "";
+      buttonsEl.innerHTML = "";
+
+      const nextBtn = document.createElement("button");
+      nextBtn.textContent = "NEXT";
+      nextBtn.onclick = showEnding;
+      buttonsEl.appendChild(nextBtn);
+
+      progressEl.textContent = "";
+    }
+
+    // 按照分数决定好 / 普通 / 坏结局
+    function showEnding() {
+      textEl.innerHTML = "";
+      resultBoxEl.style.display = "block";
+
+      let endingTitle = "";
+      let endingText = "";
+
+      if (score >= 4) {
+        endingTitle = "You got the Good Ending!";
+        endingText =
+"Your thoughtful actions helped protect the ocean and the life within it. Coral reefs are recovering, sea animals are thriving, and the coastline remains clean. Because of you, the environment is healthier and safer.";
+      } else if (score >= -1) {
+        endingTitle = "You got the Normal Ending.";
+        endingText =
+"Your choices made a small but noticeable impact. The environment did not get worse, but it did not improve significantly either. With more awareness and effort, you can make an even bigger difference next time.";
+      } else {
+        endingTitle = "You got the Bad Ending…";
+        endingText =
+"Your decisions caused pollution to increase, coral reefs to weaken, and marine animals to suffer. The ocean is struggling and needs more people who make mindful and responsible choices. There is still time to do better in the future.";
+      }
+
+      resultBoxEl.innerHTML =
+        `<strong>${endingTitle}</strong><br>${endingText}<br><br><em>Your final score: ${score}</em>`;
+      buttonsEl.innerHTML = "";
+
+      const restartBtn = document.createElement("button");
+      restartBtn.textContent = "PLAY AGAIN";
+      restartBtn.onclick = () => {
+        currentIndex = 1; // 从第一个场景重新开始（跳过 intro）
+        score = 0;
+        showScene();
+      };
+      buttonsEl.appendChild(restartBtn);
+
+      progressEl.textContent = "";
+    }
+
+    // 初始化
+    showScene();
+  </script>
+</body>
+</html>
